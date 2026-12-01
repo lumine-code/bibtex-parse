@@ -28,13 +28,5 @@ module.exports = [
       "n/no-extraneous-require": "off",
     },
   },
-  {
-    files: ["spec/**"],
-    languageOptions: {
-      globals: {
-        ...globals.jasmine,
-      },
-    },
-  },
   prettier,
 ];
