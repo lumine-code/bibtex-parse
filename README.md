@@ -93,7 +93,7 @@ Extends `SyntaxError` and exposes the originating `diagnostic`, its stable `code
 
 `npm run build` compiles `src/bibtex.peggy` into the committed CommonJS parser. Generated output must be committed because Git dependencies may be installed with lifecycle scripts disabled.
 
-Run `npm test` for the Jasmine suite and `npm run lint` for ESLint and formatting checks.
+Run `npm test` for the Node.js test suite and `npm run lint` for ESLint and formatting checks.
 
 ## Contributing
 
