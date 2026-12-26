@@ -97,6 +97,40 @@ describe("document structure", () => {
     assert.deepEqual(document.diagnostics, []);
   });
 
+  it("does not mistake a percent inside a completed directive for a line comment", () => {
+    const source = '@comment{100%} @misc{a,title={20%}} @book{b,title="50%"} @misc{c,year=2020}';
+    const document = parse(source);
+    assert.deepEqual(
+      document.entries.map((entry) => entry.key),
+      ["a", "b", "c"],
+    );
+    assert.equal(document.items.map((item) => item.raw).join(""), source);
+    assert.deepEqual(document.diagnostics, []);
+  });
+
+  it("skips directives in line comments and respects the parity of escaped backslashes", () => {
+    for (const newline of ["\n", "\r", "\r\n"]) {
+      const source = [
+        "% @book{hidden,year=1900} @string{hidden = 42}",
+        "\\% @misc{first,year=2024}",
+        "\\\\% @article{hidden,year=1900}",
+        "\\\\\\% @misc{second,year=2025} % @comment{hidden}",
+        "@misc{last,year=2026}",
+      ].join(newline);
+      const document = parse(source);
+      assert.deepEqual(
+        document.entries.map((entry) => entry.key),
+        ["first", "second", "last"],
+      );
+      assert.deepEqual(
+        document.entries.map((entry) => entry.location.start.line),
+        [2, 4, 5],
+      );
+      assert.equal(document.items.map((item) => item.raw).join(""), source);
+      assert.deepEqual(document.diagnostics, []);
+    }
+  });
+
   it("preserves duplicate entries and fields while resolving the last field", () => {
     const document = parse("@article{x,title={First},TITLE={Second}}\n@book{x,title={Duplicate}}");
     assert.equal(document.entries.length, 2);
